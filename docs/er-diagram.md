@@ -25,7 +25,7 @@ erDiagram
         string name
         string species
         date birth_date "optional"
-        string notes
+        string notes "optional"
     }
 
     OWNERSHIP {
@@ -50,8 +50,8 @@ erDiagram
         int pet_id FK
         date visit_date
         string reason
-        string notes
-        double cost "optional"
+        string notes "optional"
+        numeric(8,2) cost "optional"
         int place_id FK "optional"
         int care_plan_id FK "optional"
     }
