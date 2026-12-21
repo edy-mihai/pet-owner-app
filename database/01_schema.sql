@@ -1,12 +1,12 @@
 -- 01_schema.sql: Pet owner app, PostgreSQL 18
 -- Reset: the DROP statements below, then run the file again.
 
--- DROP TABLE IF EXISTS vet_visit CASCADE;
--- DROP TABLE IF EXISTS care_plan CASCADE;
--- DROP TABLE IF EXISTS ownership CASCADE;
--- DROP TABLE IF EXISTS place CASCADE;
--- DROP TABLE IF EXISTS pet CASCADE;
--- DROP TABLE IF EXISTS account CASCADE;
+DROP TABLE IF EXISTS vet_visit CASCADE;
+DROP TABLE IF EXISTS care_plan CASCADE;
+DROP TABLE IF EXISTS ownership CASCADE;
+DROP TABLE IF EXISTS place CASCADE;
+DROP TABLE IF EXISTS pet CASCADE;
+DROP TABLE IF EXISTS account CASCADE;
 
 -- ---------------------------------------------------------------- account
 CREATE TABLE account (
