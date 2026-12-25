@@ -1,6 +1,5 @@
 -- 03_views.sql: the two views of the Pet owner app, PostgreSQL 18
--- Run after 01_schema.sql and 02_data.sql, in the same database (for example
--- petowner_course).
+-- To run it: Get-Content database\03_views.sql -Raw | docker compose exec -T db psql -U petapp -d petowner_course -v ON_ERROR_STOP=1
 --
 -- The file can be re-run on its own: each view is dropped (if it exists) and
 -- created again. 01_schema.sql also drops the views when it drops the tables

@@ -1,5 +1,5 @@
 -- 02_data.sql: fictional data for the Pet owner app, PostgreSQL 18
--- Run after 01_schema.sql, in the same database (for example petowner_course).
+-- To run it: Get-Content database\02_data.sql -Raw | docker compose exec -T db psql -U petapp -d petowner_course -v ON_ERROR_STOP=1
 --
 -- Reference date ("today") for the plan states: 2026-12-20. All dates below are
 -- fixed literals, so the results do not change from one day to the next. In the
