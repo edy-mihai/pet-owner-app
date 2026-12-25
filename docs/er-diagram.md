@@ -1,7 +1,5 @@
 # ER diagram
 
-Initial ER diagram for the first databases checkpoint (draft, 2026-11-12).
-
 ```mermaid
 erDiagram
     ACCOUNT ||--o{ OWNERSHIP : holds
