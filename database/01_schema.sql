@@ -1,4 +1,5 @@
 -- 01_schema.sql: Pet owner app, PostgreSQL 18
+-- To run it: Get-Content database\01_schema.sql -Raw | docker compose exec -T db psql -U petapp -d petowner_course -v ON_ERROR_STOP=1
 -- Reset: the DROP statements below, then run the file again.
 
 DROP TABLE IF EXISTS vet_visit CASCADE;
