@@ -4,12 +4,13 @@ A Java application for pet owners to log vet visits and treatments, find nearby
 pet services, and get food recommendations. Built as a university project
 (Java, databases, entrepreneurship) and as a portfolio piece.
 
-**Status:** mid-term version. A console program (Java, in-memory storage, no
-database needed) manages accounts, pets and co-owners, care plans with a
-"today" list and "mark as given", and exports a pet's history to a text file.
-Vet visits, the database storage, the REST API and the map are not built yet.
-A Spring Boot 4.1.x skeleton with a PostgreSQL connection builds, tests and
-runs, but has no endpoints yet.
+**Status:** a console program (Java, in-memory storage, no database needed)
+manages accounts, pets and co-owners, and care plans with a "today" list and
+"mark as given". It exports a pet's history to a text file, shows exported
+files, and can load demo data. A Spring Boot 4.x skeleton with a PostgreSQL
+connection has no endpoints yet. The SQL for the databases course is in
+`database/`. Vet visits in the Java app, database storage (JDBC), Flyway
+migrations, the REST API, login and the map are not built yet.
 
 ## Requirements
 
@@ -22,16 +23,20 @@ right version on first use.
 
 ## Build and test
 
-The database must be running first (`docker compose up -d`, see
-[Database](#database-postgresql-18-in-docker)), because the tests connect to it.
+The database must be running before you build, test or start the Spring app,
+because the app and its tests connect to it. Set it up once (see
+[Database](#database-postgresql-18-in-docker)), then:
 
 ```powershell
-.\mvnw.cmd verify
+docker compose up -d
+.\mvnw.cmd -B verify
 ```
 
-On Linux or macOS use `./mvnw verify`.
+On Linux or macOS use `./mvnw -B verify`.
 
 ## Run
+
+Start the database first (see [Build and test](#build-and-test)).
 
 ```powershell
 .\mvnw.cmd spring-boot:run
@@ -72,8 +77,8 @@ The database is exposed only on `127.0.0.1:5432`.
 
 The app reads the same `.env` file for its connection settings
 (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`; optionally `POSTGRES_HOST`
-and `POSTGRES_PORT`). The database must be running before you run
-`.\mvnw.cmd verify` or start the app.
+and `POSTGRES_PORT`). For when it must be running, see
+[Build and test](#build-and-test).
 
 ## Windows notes
 
@@ -120,9 +125,4 @@ entry in the Windows environment variables.
 
 ### Order of commands
 
-The database must be running before the build, because the tests connect to it:
-
-```powershell
-docker compose up -d
-.\mvnw.cmd -B verify
-```
+See [Build and test](#build-and-test).
