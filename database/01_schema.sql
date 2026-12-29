@@ -119,3 +119,13 @@ CREATE TABLE vet_visit (
     CONSTRAINT vet_visit_care_plan_fk  FOREIGN KEY (pet_id, care_plan_id)  -- R11
         REFERENCES care_plan (pet_id, id) ON DELETE NO ACTION
 );
+
+-- Index 1: visits of one pet, in date order (composite).
+-- Q6 searches vet_visit by pet_id, Q8 reads each pet's visits by date, Q2 joins on pet_id.
+-- pet_id is first because it is what the queries search by.
+CREATE INDEX vet_visit_pet_date_ix ON vet_visit (pet_id, visit_date);
+
+-- Index 2: the owners of one pet (Q1, Q2, Q10).
+-- The primary key (account_id, pet_id) starts with account_id,
+-- so it does not serve a search by pet_id well.
+CREATE INDEX ownership_pet_ix ON ownership (pet_id);
