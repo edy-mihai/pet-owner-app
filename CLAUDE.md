@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Java app for pet owners (log vet visits and treatments, find nearby pet services, get food recommendations). It is a university project (Java, databases and entrepreneurship courses) and a portfolio piece, built to industry standards.
 
-- **Built:** accounts, pets and co-owners, care plans, the Today list, mark as given, history export to a text file, demo data, and the console menu over in-memory storage. `JdbcAccountDirectory` and `JdbcPetRegister` store accounts, pets and ownerships in PostgreSQL; no part of the app uses them yet.
+- **Built:** accounts, pets and co-owners, care plans, the Today list, mark as given, history export to a text file, demo data, and the console menu over in-memory storage. `JdbcAccountDirectory`, `JdbcPetRegister` and `JdbcCarePlanBook` store accounts, pets, ownerships and care plans in PostgreSQL; no part of the app uses them yet.
 - **Spring:** a Spring Boot 4.x skeleton (`PetOwnerApplication`) with a PostgreSQL connection, Flyway migrations applied at startup, and no endpoints.
 - **Databases course:** schema, data, views, queries, transactions and tests in `database/`.
-- **Not built:** vet visits in the Java code, JDBC storage for care plans, REST API, login.
+- **Not built:** vet visits in the Java code, REST API, login.
 
 `docs/class-diagram.md` shows the classes. See Architecture rules and Current design below for constraints on what gets built.
 
@@ -17,7 +17,7 @@ Java app for pet owners (log vet visits and treatments, find nearby pet services
 
 Use the Maven Wrapper; Maven is not installed separately. Requires JDK 25.
 
-The database must be running (`docker compose up -d`) before `.\mvnw.cmd -B verify` or `test`: the context-loads test, `DatabaseConnectionTest`, `FlywayMigrationTest`, `JdbcAccountDirectoryTest`, `JdbcPetRegisterTest` and `JdbcPetRegisterRollbackTest` connect to PostgreSQL.
+The database must be running (`docker compose up -d`) before `.\mvnw.cmd -B verify` or `test`: the context-loads test, `DatabaseConnectionTest`, `FlywayMigrationTest`, `JdbcAccountDirectoryTest`, `JdbcPetRegisterTest`, `JdbcPetRegisterRollbackTest` and `JdbcCarePlanBookTest` connect to PostgreSQL.
 
 - Build + test: `.\mvnw.cmd test` (Windows) / `./mvnw test`
 - Full CI-equivalent build: `./mvnw -B verify` (this is what `.github/workflows/ci.yml` runs on Ubuntu, Temurin 25)
@@ -48,7 +48,7 @@ No linter or formatter is configured.
 ## Current design
 
 - The console is a plain `main` (`ConsoleApp`), separate from `PetOwnerApplication`. It keeps in-memory storage. The Spring app will use PostgreSQL.
-- Storage interfaces: `AccountDirectory`, `PetRegister` and `CarePlanBook`, each with an `InMemory` implementation; `AccountDirectory` and `PetRegister` also have `Jdbc` implementations. The store assigns ids, and every change is followed by an explicit save.
+- Storage interfaces: `AccountDirectory`, `PetRegister` and `CarePlanBook`, each with an `InMemory` and a `Jdbc` implementation. The store assigns ids, and every change is followed by an explicit save.
 - Layers: `Menu` (reads input through `Input`, calls `PetCare`, prints; contains no rules) calls `PetCare` (operations that span several objects), which calls the storage interfaces. A rule about one object lives in that object. Objects refer to each other by id.
 - Domain classes, storage interfaces, `PetCare` and the console never import Spring. In the storage and domain code only classes named `Jdbc*` may, and they sit in the same package as the interface they implement, because `assignId` is package-private.
 - The owner writes the SQL statements. Claude Code proposes the structure and leaves the statement to the owner.
@@ -56,7 +56,7 @@ No linter or formatter is configured.
 - The domain never reads the clock; the date is a parameter. Only entry points read it (today `ConsoleApp`, later the web layer).
 - Custom exceptions are unchecked, one per rule. `Input` checks type and format; domain constructors check meaning.
 - Domain tests are plain JUnit: no `@SpringBootTest`, no database.
-- Packages under `io.github.edymihai.petowner` (package-by-feature): `account` (`Account`, `Role`, `AccountDirectory`, `InMemoryAccountDirectory`, `JdbcAccountDirectory`), `pet` (`Pet`, `Species`, `PetRegister`, `InMemoryPetRegister`, `JdbcPetRegister`), `careplan` (`CarePlan`, `PlanKind`, `DueStatus`, `TodayItem`, `CarePlanBook`, `InMemoryCarePlanBook`), `report` (`PetHistory`, `PetHistoryReport`, `HistoryFile`), `console` (`ConsoleApp`, `DemoData`, `Input`, `Menu`, `Options`, `Style`). `PetCare` and the custom exceptions stay in the root package. The feature packages must not depend on `PetCare` or `console`.
+- Packages under `io.github.edymihai.petowner` (package-by-feature): `account` (`Account`, `Role`, `AccountDirectory`, `InMemoryAccountDirectory`, `JdbcAccountDirectory`), `pet` (`Pet`, `Species`, `PetRegister`, `InMemoryPetRegister`, `JdbcPetRegister`), `careplan` (`CarePlan`, `PlanKind`, `DueStatus`, `TodayItem`, `CarePlanBook`, `InMemoryCarePlanBook`, `JdbcCarePlanBook`), `report` (`PetHistory`, `PetHistoryReport`, `HistoryFile`), `console` (`ConsoleApp`, `DemoData`, `Input`, `Menu`, `Options`, `Style`). `PetCare` and the custom exceptions stay in the root package. The feature packages must not depend on `PetCare` or `console`.
 - Every pull request that changes the design updates `CLAUDE.md` in the same pull request.
 - If the code diverges from `docs/class-diagram.md`, say so instead of silently changing either.
 
