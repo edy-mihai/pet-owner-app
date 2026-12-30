@@ -9,10 +9,10 @@ manages accounts, pets and co-owners, and care plans with a "today" list and
 "mark as given". It exports a pet's history to a text file, shows exported
 files, and can load demo data. A Spring Boot 4.x skeleton with a PostgreSQL
 connection has no endpoints yet; it creates its tables with Flyway migrations
-at startup. Accounts can be stored in the database (JDBC), but no part of the
-app uses that yet. The SQL for the databases course is in `database/`. Vet
-visits in the Java app, database storage for pets and care plans, the REST API,
-login and the map are not built yet.
+at startup. Accounts, pets and co-owners can be stored in the database (JDBC),
+but no part of the app uses that yet. The SQL for the databases course is in
+`database/`. Vet visits in the Java app, database storage for care plans, the
+REST API, login and the map are not built yet.
 
 ## Requirements
 
