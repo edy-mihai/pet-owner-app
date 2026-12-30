@@ -8,9 +8,10 @@ pet services, and get food recommendations. Built as a university project
 manages accounts, pets and co-owners, and care plans with a "today" list and
 "mark as given". It exports a pet's history to a text file, shows exported
 files, and can load demo data. A Spring Boot 4.x skeleton with a PostgreSQL
-connection has no endpoints yet. The SQL for the databases course is in
-`database/`. Vet visits in the Java app, database storage (JDBC), Flyway
-migrations, the REST API, login and the map are not built yet.
+connection has no endpoints yet; it creates its tables with Flyway migrations
+at startup. The SQL for the databases course is in `database/`. Vet visits in
+the Java app, database storage (JDBC), the REST API, login and the map are not
+built yet.
 
 ## Requirements
 
@@ -71,7 +72,8 @@ you force them with `--color`. An unknown argument prints the usage and exits.
 
 1. Copy `.env.example` to `.env` and set your own password. Never commit `.env`.
 2. Start the database: `docker compose up -d`
-3. Stop it: `docker compose down` (add `-v` to also delete the data)
+3. Stop it: `docker compose down` (adding `-v` deletes all the data, including
+   the course database)
 
 The database is exposed only on `127.0.0.1:5432`.
 
@@ -79,6 +81,27 @@ The app reads the same `.env` file for its connection settings
 (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`; optionally `POSTGRES_HOST`
 and `POSTGRES_PORT`). For when it must be running, see
 [Build and test](#build-and-test).
+
+### Migrations
+
+The Spring app applies the Flyway migrations in
+`src/main/resources/db/migration/` when it starts, including when the tests
+start it. Flyway records what it has applied in the `flyway_schema_history`
+table.
+
+An applied migration is never edited, not even a comment: Flyway compares
+checksums and the app would fail to start. Put a change in a new file, for
+example `V2__<description>.sql`.
+
+To reset only the app database, stop the app, then run:
+
+```powershell
+docker compose exec db sh -c 'dropdb -U $POSTGRES_USER $POSTGRES_DB'
+docker compose exec db sh -c 'createdb -U $POSTGRES_USER $POSTGRES_DB'
+```
+
+This deletes all data in the app database and leaves other databases alone. The
+next start applies the migrations again.
 
 ## Windows notes
 
