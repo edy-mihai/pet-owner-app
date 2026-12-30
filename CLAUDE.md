@@ -7,9 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Java app for pet owners (log vet visits and treatments, find nearby pet services, get food recommendations). It is a university project (Java, databases and entrepreneurship courses) and a portfolio piece, built to industry standards.
 
 - **Built:** accounts, pets and co-owners, care plans, the Today list, mark as given, history export to a text file, demo data, and the console menu over in-memory storage.
-- **Spring:** a Spring Boot 4.x skeleton (`PetOwnerApplication`) with a PostgreSQL connection and no endpoints.
+- **Spring:** a Spring Boot 4.x skeleton (`PetOwnerApplication`) with a PostgreSQL connection, Flyway migrations applied at startup, and no endpoints.
 - **Databases course:** schema, data, views, queries, transactions and tests in `database/`.
-- **Not built:** vet visits in the Java code, JDBC storage, Flyway, REST API, login.
+- **Not built:** vet visits in the Java code, JDBC storage, REST API, login.
 
 `docs/class-diagram.md` shows the classes. See Architecture rules and Current design below for constraints on what gets built.
 
@@ -17,7 +17,7 @@ Java app for pet owners (log vet visits and treatments, find nearby pet services
 
 Use the Maven Wrapper; Maven is not installed separately. Requires JDK 25.
 
-The database must be running (`docker compose up -d`) before `.\mvnw.cmd -B verify` or `test`: the context-loads test and `DatabaseConnectionTest` connect to PostgreSQL.
+The database must be running (`docker compose up -d`) before `.\mvnw.cmd -B verify` or `test`: the context-loads test, `DatabaseConnectionTest` and `FlywayMigrationTest` connect to PostgreSQL.
 
 - Build + test: `.\mvnw.cmd test` (Windows) / `./mvnw test`
 - Full CI-equivalent build: `./mvnw -B verify` (this is what `.github/workflows/ci.yml` runs on Ubuntu, Temurin 25)
@@ -30,7 +30,7 @@ No linter or formatter is configured.
 
 ## Stack and layout
 
-- Target stack: Java 25, Maven, Spring Boot 4.x, PostgreSQL 18 through Spring's `JdbcTemplate`, a REST API with token authentication, a Leaflet/OpenStreetMap map later. Base package `io.github.edymihai.petowner`; `maven.compiler.release` is 25. Current dependencies: `spring-boot-starter-webmvc`, `spring-boot-starter-jdbc`, the PostgreSQL driver (runtime) and, in test scope, `spring-boot-starter-webmvc-test` and `spring-boot-starter-jdbc-test`. `application.properties` imports `.env` (`spring.config.import=optional:file:.env[.properties]`) and builds the datasource from `POSTGRES_*`; CI supplies dummy `POSTGRES_*` values and a `postgres:18` service.
+- Target stack: Java 25, Maven, Spring Boot 4.x, PostgreSQL 18 through Spring's `JdbcTemplate`, a REST API with token authentication, a Leaflet/OpenStreetMap map later. Base package `io.github.edymihai.petowner`; `maven.compiler.release` is 25. Current dependencies: `spring-boot-starter-webmvc`, `spring-boot-starter-jdbc`, `spring-boot-starter-flyway`, `flyway-database-postgresql`, the PostgreSQL driver (runtime) and, in test scope, `spring-boot-starter-webmvc-test` and `spring-boot-starter-jdbc-test`. `application.properties` imports `.env` (`spring.config.import=optional:file:.env[.properties]`) and builds the datasource from `POSTGRES_*`; CI supplies dummy `POSTGRES_*` values and a `postgres:18` service.
 - PostgreSQL 18 runs via `compose.yaml` (`docker compose up -d`). Credentials come from `.env` (copy `.env.example`), and compose fails fast if any `POSTGRES_*` variable is missing. The port is bound to `127.0.0.1:5432` only. Data lives in the `pgdata` volume (`docker compose down -v` deletes it). `.env` must never be committed.
 - `database/` holds the databases course SQL (`01_schema.sql` to `06_tests.sql`).
 - `.gitattributes` forces LF for `mvnw` and CRLF for `*.cmd`. Keep it that way, or the wrapper breaks on the other OS.
@@ -52,7 +52,7 @@ No linter or formatter is configured.
 - Layers: `Menu` (reads input through `Input`, calls `PetCare`, prints; contains no rules) calls `PetCare` (operations that span several objects), which calls the storage interfaces. A rule about one object lives in that object. Objects refer to each other by id.
 - Domain classes, storage interfaces, `PetCare` and the console never import Spring. In the storage and domain code only classes named `Jdbc*` may, and they sit in the same package as the interface they implement, because `assignId` is package-private.
 - The owner writes the SQL statements. Claude Code proposes the structure and leaves the statement to the owner.
-- Flyway is the chosen migration tool (not added yet). An applied migration is never edited; a change goes in a new file.
+- Flyway applies the migrations in `src/main/resources/db/migration/` when the Spring app starts (tests included). An applied migration is never edited; a change goes in a new file. To reset only the app database, stop the app, then run `docker compose exec db sh -c 'dropdb -U $POSTGRES_USER $POSTGRES_DB'` and `docker compose exec db sh -c 'createdb -U $POSTGRES_USER $POSTGRES_DB'`. Never use `docker compose down -v` for this: it also deletes the course database.
 - The domain never reads the clock; the date is a parameter. Only entry points read it (today `ConsoleApp`, later the web layer).
 - Custom exceptions are unchecked, one per rule. `Input` checks type and format; domain constructors check meaning.
 - Domain tests are plain JUnit: no `@SpringBootTest`, no database.
